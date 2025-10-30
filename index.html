@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NTU 管理學｜動機理論互動實驗室（進階版｜雙語切換）</title>
+<meta name="description" content="NTU 管理學：馬斯洛、雙因子、公平、期望理論之互動式學習（進階版）。本版加入英中雙語全文切換，含模擬器、拖放、可視化、小測驗與證書。" />
+<style>
+:root{
+  --ntu-crimson:#990000; --ntu-gold:#FFCC00; --ink:#1f2937; --bg:#faf7ef;
+  --card:#ffffff; --muted:#6b7280; --ok:#0f766e; --bad:#b91c1c; --ring:rgba(153,0,0,0.18);
+}
+*{box-sizing:border-box}
+body{margin:0; font-family: system-ui, -apple-system, "Noto Sans TC","Segoe UI", Roboto, Arial,"PingFang TC","Microsoft JhengHei",sans-serif; color:var(--ink); background:linear-gradient(180deg,var(--bg),#fff 40%)}
+header{background:var(--ntu-crimson); color:#fff; padding:16px 18px; border-bottom:4px solid var(--ntu-gold); position:sticky; top:0; z-index:50}
+.header-wrap{display:flex; align-items:center; justify-content:space-between; max-width:1200px; margin:0 auto; gap:12px}
+.brand{display:flex; align-items:center; gap:12px}
+.logo{width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 30% 30%, var(--ntu-gold), #d1a800); display:grid; place-items:center; font-weight:800; color:var(--ntu-crimson); box-shadow:0 2px 0 rgba(0,0,0,.25) inset}
+h1{font-size:1.2rem; margin:0}
+.actions{display:flex; gap:8px; flex-wrap:wrap}
+.action-btn{appearance:none; border:1px solid rgba(255,255,255,.35); background:transparent; color:#fff; padding:8px 12px; border-radius:999px; cursor:pointer; font-weight:700}
+.action-btn:hover{background:rgba(255,255,255,.12)}
+main{max-width:1200px; margin:16px auto 96px; padding:0 16px}
+.grid{display:grid; gap:16px; grid-template-columns: repeat(12, 1fr)}
+.card{background:var(--card); border:1px solid #e5e7eb55; border-radius:16px; padding:14px 14px 18px; box-shadow: 0 2px 10px rgba(0,0,0,.06)}
+.badge{display:inline-block; padding:2px 8px; border-radius:999px; background:var(--ntu-gold); color:#6b4b00; font-weight:800; font-size:.85rem}
+.section-title{margin:.2rem 0 .6rem 0; color:var(--ntu-crimson)}
+.note{font-size:.92rem; color:var(--muted)}
+hr.sep{border:none; height:1px; background:linear-gradient(90deg, transparent, #ddd 20%, #ddd 80%, transparent); margin:10px 0 12px}
+.kv,.t2,.t6{grid-column:span 12} @media(min-width:1000px){ .t6{grid-column:span 6} }
+.tabs{display:flex; gap:8px; flex-wrap:wrap; margin:.35rem 0 .5rem 0}
+.tab-btn{appearance:none; border:1px solid #e5e7eb; background:#fff; color:#111; padding:8px 12px; border-radius:999px; cursor:pointer; font-weight:800}
+.tab-btn.active,.tab-btn:hover{border-color:var(--ntu-crimson); box-shadow:0 0 0 4px var(--ring)}
+.tab-panel{display:none} .tab-panel.active{display:block; animation:fade .25s ease}
+@keyframes fade{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+.pyramid{width:100%; max-width:560px; margin:8px auto} .pyramid svg{width:100%; height:auto}
+.slice{cursor:pointer; transition:opacity .2s ease} .slice:hover{opacity:.9} .slice.active{filter:drop-shadow(0 4px 10px rgba(153,0,0,.35))}
+.q{border:1px dashed #d1d5db; border-radius:12px; padding:12px; margin:10px 0; background:#fcfcfd}
+.q h4{margin:0 0 .5rem 0} .q label{display:block; margin:.35rem 0; cursor:pointer} .q input[type="radio"]{margin-right:6px}
+.feedback{padding:8px 10px; border-radius:10px; margin-top:6px; display:none} .feedback.ok{background:#ecfdf5; border:1px solid #99f6e4; color:var(--ok)} .feedback.bad{background:#fef2f2; border:1px solid #fecaca; color:var(--bad)}
+.btn{appearance:none; border:none; background:var(--ntu-crimson); color:#fff; padding:10px 14px; border-radius:12px; font-weight:800; cursor:pointer; box-shadow:0 3px 0 #5f0000}
+.btn.secondary{background:#111; box-shadow:0 3px 0 #000} .btn.ghost{background:transparent; border:1px solid #e5e7eb; color:#111}
+.progress{height:10px; background:#eee; border-radius:999px; overflow:hidden; margin-top:8px}
+.progress>div{height:100%; width:0%; background:linear-gradient(90deg,var(--ntu-crimson), #c40000, var(--ntu-gold)); transition:width .35s ease}
+.range{display:grid; grid-template-columns: 140px 1fr 60px; align-items:center; gap:10px; margin:8px 0}
+input[type="range"]{width:100%}
+.gauge{height:16px; background:#f3f4f6; border-radius:999px; overflow:hidden} .gauge>div{height:100%; width:0%; background:linear-gradient(90deg,#4f46e5,#06b6d4,#22c55e); transition:width .3s}
+.board{display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:12px} .dropzone{min-height:130px; border:2px dashed #d1d5db; border-radius:12px; padding:10px; background:#fafafa}
+.chips{display:flex; flex-wrap:wrap; gap:8px} .chip{padding:6px 10px; border-radius:999px; background:#f1f5f9; border:1px solid #e2e8f0; cursor:grab; user-select:none}
+.bar{height:16px; background:#f3f4f6; border-radius:999px; overflow:hidden} .bar>div{height:100%; width:50%; background:linear-gradient(90deg,#06b6d4,#22c55e); transition:width .3s}
+.scale{display:flex; justify-content:space-between; font-size:.85rem; color:var(--muted)}
+.fc-wrap{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px} @media(max-width:900px){ .fc-wrap{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.card3d{perspective:1000px} .flip{position:relative; transform-style:preserve-3d; transition:transform .4s; border:1px solid #e5e7eb; border-radius:12px; padding:14px; min-height:120px; background:#fff; cursor:pointer}
+.flip .front,.flip .back{position:absolute; inset:0; backface-visibility:hidden} .flip .back{transform:rotateY(180deg)} .flip.flipped{transform:rotateY(180deg)}
+.modal{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; padding:16px}
+.modal .sheet{background:#fff; color:#111; width:min(720px,95vw); border-radius:16px; padding:18px; text-align:center}
+.cert{border:3px solid var(--ntu-crimson); padding:18px; border-radius:16px; background:radial-gradient(circle at 50% 0,#fff7d6,#fff)}
+.small{font-size:.9rem; color:#6b7280}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">NTU</div>
+      <div>
+        <h1 data-i18n="title">管理學｜動機理論互動實驗室</h1>
+        <div class="small" data-i18n="tagline">Maslow・Herzberg・Equity・Expectancy（進階版｜可離線）</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="action-btn" id="toggle-lang">中文 / EN</button>
+      <button class="action-btn" id="download-page" data-i18n="btn_dl_page">⬇️ 下載本頁</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Maslow Pyramid & Priority -->
+  <section class="grid">
+    <div class="card kv t6">
+      <span class="badge" data-i18n="badge_pyr">互動金字塔</span>
+      <h2 class="section-title" data-i18n="maslow_title">馬斯洛需求階層｜互動金字塔</h2>
+      <p data-i18n="maslow_desc">點擊金字塔各層以查看定義與職場例子；右側可拖拉排序你的優先層級（僅本機）。</p>
+      <div class="pyramid" aria-label="Maslow Pyramid">
+        <svg viewBox="0 0 600 380">
+          <polygon class="slice" data-key="phys" points="50,330 550,330 480,280 120,280" fill="#fde68a"></polygon>
+          <polygon class="slice" data-key="safety" points="120,280 480,280 430,235 170,235" fill="#fcd34d"></polygon>
+          <polygon class="slice" data-key="social" points="170,235 430,235 390,195 210,195" fill="#fbbf24"></polygon>
+          <polygon class="slice" data-key="esteem" points="210,195 390,195 360,160 240,160" fill="#f59e0b"></polygon>
+          <polygon class="slice" data-key="self" points="240,160 360,160 300,110" fill="#d97706"></polygon>
+          <text x="300" y="350" text-anchor="middle" fill="#6b4b00" font-weight="700" data-i18n="phys_lbl">生理</text>
+          <text x="300" y="295" text-anchor="middle" fill="#6b4b00" font-weight="700" data-i18n="safety_lbl">安全</text>
+          <text x="300" y="247" text-anchor="middle" fill="#6b4b00" font-weight="700" data-i18n="social_lbl">社會／歸屬</text>
+          <text x="300" y="205" text-anchor="middle" fill="#6b4b00" font-weight="700" data-i18n="esteem_lbl">尊重</text>
+          <text x="300" y="145" text-anchor="middle" fill="#fff" font-weight="800" data-i18n="self_lbl">自我實現</text>
+        </svg>
+        <div id="pyramid-info" class="note" data-i18n="pyr_hint">點擊某層查看說明。</div>
+      </div>
+    </div>
+
+    <div class="card t6">
+      <span class="badge" data-i18n="badge_sort">排序</span>
+      <h2 class="section-title" data-i18n="prio_title">我的當下需求優先序</h2>
+      <p data-i18n="prio_desc">拖曳以下卡片，排列你此刻的需求優先順序（上＝最優先）。</p>
+      <div id="prio" class="chips" style="flex-direction:column">
+        <div class="chip" draggable="true" data-key="self" data-i18n="self_lbl">自我實現</div>
+        <div class="chip" draggable="true" data-key="esteem" data-i18n="esteem_lbl">尊重</div>
+        <div class="chip" draggable="true" data-key="social" data-i18n="social_lbl">社會／歸屬</div>
+        <div class="chip" draggable="true" data-key="safety" data-i18n="safety_lbl">安全</div>
+        <div class="chip" draggable="true" data-key="phys" data-i18n="phys_lbl">生理</div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <button class="btn" id="save-prio" data-i18n="btn_save">儲存</button>
+        <button class="btn ghost" id="reset-prio" data-i18n="btn_reset">重置</button>
+      </div>
+      <div class="note" data-i18n="local_only">僅儲存在瀏覽器 LocalStorage。</div>
+    </div>
+  </section>
+
+  <!-- Two-Factor Drag & Drop & Expectancy -->
+  <section class="grid">
+    <div class="card t6">
+      <span class="badge" data-i18n="badge_dd">拖放</span>
+      <h2 class="section-title" data-i18n="tf_title">雙因子分類練習</h2>
+      <p data-i18n="tf_desc">把下列「工作要素」拖放到正確的區塊：保健因子 vs 激勵因子。</p>
+      <div class="board">
+        <div class="dropzone" id="zone-hy">
+          <strong data-i18n="hy_lbl">保健因子（避免不滿）</strong>
+          <div class="chips" id="hy-hold"></div>
+        </div>
+        <div class="dropzone" id="zone-mo">
+          <strong data-i18n="mo_lbl">激勵因子（創造滿意）</strong>
+          <div class="chips" id="mo-hold"></div>
+        </div>
+      </div>
+      <div class="chips" id="pool" style="margin-top:10px"></div>
+      <div style="display:flex; gap:8px; margin-top:12px">
+        <button class="btn" id="check-dd" data-i18n="btn_check">檢查答案</button>
+        <button class="btn ghost" id="reset-dd" data-i18n="btn_reset">重置</button>
+      </div>
+      <div id="dd-fb" class="feedback" style="display:none"></div>
+    </div>
+
+    <div class="card t6">
+      <span class="badge" data-i18n="badge_sim">模擬器</span>
+      <h2 class="section-title" data-i18n="exp_title">期望理論模擬器（E×I×V）</h2>
+      <p data-i18n="exp_desc">用滑桿調整三要素，觀察動機強度（M）。</p>
+      <div class="range"><div data-i18n="E_lbl">E（努力→表現）</div><input type="range" id="E" min="0" max="1" step="0.01" value="0.7"><div><span id="E-val">0.70</span></div></div>
+      <div class="range"><div data-i18n="I_lbl">I（表現→報酬）</div><input type="range" id="I" min="0" max="1" step="0.01" value="0.7"><div><span id="I-val">0.70</span></div></div>
+      <div class="range"><div data-i18n="V_lbl">V（報酬效價）</div><input type="range" id="V" min="0" max="1" step="0.01" value="0.7"><div><span id="V-val">0.70</span></div></div>
+      <div class="gauge" style="margin-top:6px"><div id="gauge"></div></div>
+      <div class="note" id="m-note">M = 0.343（建議：確認報酬是否與你在意的價值一致，並確保評估與兌現流程透明）</div>
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <button class="btn" id="save-sim" data-i18n="btn_save">儲存</button>
+        <button class="btn ghost" id="reset-sim" data-i18n="btn_reset">重置</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Equity & Flashcards -->
+  <section class="grid">
+    <div class="card t6">
+      <span class="badge" data-i18n="badge_equity">公平可視化</span>
+      <h2 class="section-title" data-i18n="eq_title">公平理論｜投入產出比</h2>
+      <div class="grid" style="grid-template-columns:repeat(12,1fr)">
+        <div style="grid-column:span 6">
+          <h4 data-i18n="self_p">我（Self）</h4>
+          <div class="range"><div data-i18n="inputs">投入（Inputs）</div><input type="range" id="si" min="1" max="100" value="50"><div><span id="si-val">50</span></div></div>
+          <div class="range"><div data-i18n="outputs">產出（Outcomes）</div><input type="range" id="so" min="1" max="100" value="50"><div><span id="so-val">50</span></div></div>
+        </div>
+        <div style="grid-column:span 6">
+          <h4 data-i18n="ref_p">參照（Referent）</h4>
+          <div class="range"><div data-i18n="inputs">投入（Inputs）</div><input type="range" id="ri" min="1" max="100" value="50"><div><span id="ri-val">50</span></div></div>
+          <div class="range"><div data-i18n="outputs">產出（Outcomes）</div><input type="range" id="ro" min="1" max="100" value="50"><div><span id="ro-val">50</span></div></div>
+        </div>
+      </div>
+      <div class="bar" style="margin:6px 0"><div id="eqbar"></div></div>
+      <div class="scale"><span data-i18n="under">低估酬</span><span data-i18n="fair">公平</span><span data-i18n="over">高估酬</span></div>
+      <div class="note" id="eq-note">當前比值 Self: 1.00 vs Referent: 1.00 → 感受：大致公平。</div>
+    </div>
+
+    <div class="card t6">
+      <span class="badge" data-i18n="badge_fc">快閃卡</span>
+      <h2 class="section-title" data-i18n="fc_title">重點快閃卡（點擊翻面）</h2>
+      <div class="fc-wrap" id="fc"></div>
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <button class="btn" id="shuffle-fc" data-i18n="btn_shuffle">重新洗牌</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reference tabs -->
+  <section class="card t2">
+    <span class="badge" data-i18n="badge_ref">參考</span>
+    <h2 class="section-title" data-i18n="defs_title">四大理論：定義與核心</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="def-maslow" data-i18n="maslow_tab">馬斯洛</button>
+      <button class="tab-btn" data-tab="def-herz" data-i18n="herz_tab">雙因子</button>
+      <button class="tab-btn" data-tab="def-eq" data-i18n="eq_tab">公平</button>
+      <button class="tab-btn" data-tab="def-exp" data-i18n="exp_tab">期望</button>
+      <input id="search" placeholder="快速搜尋關鍵字…" style="margin-left:auto;padding:8px 10px;border:1px solid #e5e7eb;border-radius:10px;width:220px">
+    </div>
+    <div id="def-maslow" class="tab-panel active">
+      <ul>
+        <li data-i18n="def_m1">定義：需求以層級呈現，低層相對滿足後，高層更可能成為動機主軸。</li>
+        <li data-i18n="def_m2">核心：生理／安全／歸屬／尊重／自我實現；層級在實務上可交錯。</li>
+      </ul>
+    </div>
+    <div id="def-herz" class="tab-panel">
+      <ul>
+        <li data-i18n="def_h1">定義：滿意與不滿意來自不同因素；保健因子避免不滿，激勵因子創造滿意。</li>
+        <li data-i18n="def_h2">核心：保健（薪資、政策、關係、條件、安全）；激勵（成就、責任、成長、工作內容）。</li>
+      </ul>
+    </div>
+    <div id="def-eq" class="tab-panel">
+      <ul>
+        <li data-i18n="def_e1">定義：比較自身與參照之投入／產出比；失衡引發調整行為。</li>
+        <li data-i18n="def_e2">核心：投入、產出、參照選擇、行為或認知調整。</li>
+      </ul>
+    </div>
+    <div id="def-exp" class="tab-panel">
+      <ul>
+        <li data-i18n="def_x1">定義：動機強度＝期望（E）× 工具性（I）× 效價（V）。</li>
+        <li data-i18n="def_x2">核心：E：努力→表現；I：表現→報酬；V：報酬吸引力。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Quiz + Reflection -->
+  <section class="grid">
+    <div class="card t6">
+      <span class="badge" data-i18n="badge_quiz">小測驗</span>
+      <h2 class="section-title" data-i18n="quiz_title">小測驗（10 題）</h2>
+      <div id="quiz-wrap"></div>
+      <button class="btn" id="see-score" data-i18n="btn_score">查看總分與建議</button>
+      <div id="scorebox" class="feedback" style="display:none"></div>
+      <div class="progress"><div id="progressbar"></div></div>
+    </div>
+
+    <div class="card t6">
+      <span class="badge" data-i18n="badge_reflect">反思</span>
+      <h2 class="section-title" data-i18n="ref_title">學習反思</h2>
+      <p data-i18n="ref_desc">請用 3–5 句連結：理論要點 → 你的情境 → 可行設計（如提升 E/I/V；設計保健／激勵；減少不公平）。</p>
+      <textarea id="reflect" style="width:100%;min-height:120px;border:1px solid #e5e7eb;border-radius:12px;padding:10px" placeholder="輸入你的反思…"></textarea>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px">
+        <button class="btn secondary" id="save-note" data-i18n="btn_save">儲存</button>
+        <button class="btn" id="download-note" data-i18n="btn_dl">下載反思.txt</button>
+        <button class="btn ghost" id="clear-note" data-i18n="btn_clear">清除</button>
+      </div>
+      <small class="note" data-i18n="local_only">資料僅存於本機（LocalStorage）。</small>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="cert">
+      <h2 data-i18n="cert_title">NTU 管理學｜動機理論測驗通過</h2>
+      <p class="small" data-i18n="cert_hint">恭喜你達到或超過 80%！可列印此頁作為課堂紀錄。</p>
+      <p id="cert-score" style="font-weight:800"></p>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:8px; justify-content:center">
+      <button class="btn" onclick="window.print()" data-i18n="btn_print">列印</button>
+      <button class="btn ghost" id="close-modal" data-i18n="btn_close">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- i18n dictionary (ZH/EN) ----------
+const I18N = {
+  title:{zh:'管理學｜動機理論互動實驗室', en:'Management | Motivation Theories Lab'},
+  tagline:{zh:'Maslow・Herzberg・Equity・Expectancy（進階版｜可離線）', en:'Maslow • Herzberg • Equity • Expectancy (Advanced • Offline)'},
+  btn_dl_page:{zh:'⬇️ 下載本頁', en:'⬇️ Download this page'},
+  badge_pyr:{zh:'互動金字塔', en:'Interactive Pyramid'},
+  maslow_title:{zh:'馬斯洛需求階層｜互動金字塔', en:"Maslow's Hierarchy | Interactive Pyramid"},
+  maslow_desc:{zh:'點擊金字塔各層以查看定義與職場例子；右側可拖拉排序你的優先層級（僅本機）。', en:'Click each layer for definitions & workplace examples; drag on the right to rank your priorities (local only).'},
+  phys_lbl:{zh:'生理', en:'Physiological'},
+  safety_lbl:{zh:'安全', en:'Safety'},
+  social_lbl:{zh:'社會／歸屬', en:'Social/Belonging'},
+  esteem_lbl:{zh:'尊重', en:'Esteem'},
+  self_lbl:{zh:'自我實現', en:'Self-actualization'},
+  pyr_hint:{zh:'點擊某層查看說明。', en:'Click a layer to view details.'},
+  badge_sort:{zh:'排序', en:'Prioritize'},
+  prio_title:{zh:'我的當下需求優先序', en:'My Current Priority Order'},
+  prio_desc:{zh:'拖曳以下卡片，排列你此刻的需求優先順序（上＝最優先）。', en:'Drag the cards to rank your current priorities (top = highest).'},
+  btn_save:{zh:'儲存', en:'Save'},
+  btn_reset:{zh:'重置', en:'Reset'},
+  local_only:{zh:'僅儲存在瀏覽器 LocalStorage。', en:'Stored locally in your browser.'},
+  badge_dd:{zh:'拖放', en:'Drag & Drop'},
+  tf_title:{zh:'雙因子分類練習', en:'Two-Factor Sorting Practice'},
+  tf_desc:{zh:'把下列「工作要素」拖放到正確的區塊：保健因子 vs 激勵因子。', en:'Drag items into the correct bucket: Hygiene vs Motivator.'},
+  hy_lbl:{zh:'保健因子（避免不滿）', en:'Hygiene (avoid dissatisfaction)'},
+  mo_lbl:{zh:'激勵因子（創造滿意）', en:'Motivator (create satisfaction)'},
+  btn_check:{zh:'檢查答案', en:'Check Answers'},
+  badge_sim:{zh:'模擬器', en:'Simulator'},
+  exp_title:{zh:'期望理論模擬器（E×I×V）', en:'Expectancy Theory Simulator (E×I×V)'},
+  exp_desc:{zh:'用滑桿調整三要素，觀察動機強度（M）。', en:'Use sliders to see how E, I, V multiply to M.'},
+  E_lbl:{zh:'E（努力→表現）', en:'E (Effort → Performance)'},
+  I_lbl:{zh:'I（表現→報酬）', en:'I (Performance → Reward)'},
+  V_lbl:{zh:'V（報酬效價）', en:'V (Valence of reward)'},
+  badge_equity:{zh:'公平可視化', en:'Equity Visual'},
+  eq_title:{zh:'公平理論｜投入產出比', en:'Equity Theory | Input–Outcome Ratio'},
+  self_p:{zh:'我（Self）', en:'Self'},
+  ref_p:{zh:'參照（Referent）', en:'Referent'},
+  inputs:{zh:'投入（Inputs）', en:'Inputs'},
+  outputs:{zh:'產出（Outcomes）', en:'Outcomes'},
+  under:{zh:'低估酬', en:'Under-rewarded'},
+  fair:{zh:'公平', en:'Equitable'},
+  over:{zh:'高估酬', en:'Over-rewarded'},
+  badge_fc:{zh:'快閃卡', en:'Flashcards'},
+  fc_title:{zh:'重點快閃卡（點擊翻面）', en:'Key Flashcards (click to flip)'},
+  btn_shuffle:{zh:'重新洗牌', en:'Shuffle'},
+  badge_ref:{zh:'參考', en:'Reference'},
+  defs_title:{zh:'四大理論：定義與核心', en:'Four Theories: Definitions & Core'},
+  maslow_tab:{zh:'馬斯洛', en:'Maslow'},
+  herz_tab:{zh:'雙因子', en:'Two-Factor'},
+  eq_tab:{zh:'公平', en:'Equity'},
+  exp_tab:{zh:'期望', en:'Expectancy'},
+  def_m1:{zh:'定義：需求以層級呈現，低層相對滿足後，高層更可能成為動機主軸。', en:'Definition: Needs are layered; once lower needs are sufficiently satisfied, higher needs become primary motivators.'},
+  def_m2:{zh:'核心：生理／安全／歸屬／尊重／自我實現；層級在實務上可交錯。', en:'Core: Physiological, Safety, Belonging, Esteem, Self-actualization; layers may overlap in practice.'},
+  def_h1:{zh:'定義：滿意與不滿意來自不同因素；保健因子避免不滿，激勵因子創造滿意。', en:'Definition: Satisfaction and dissatisfaction arise from different factors; hygiene avoids dissatisfaction, motivators create satisfaction.'},
+  def_h2:{zh:'核心：保健（薪資、政策、關係、條件、安全）；激勵（成就、責任、成長、工作內容）。', en:'Core: Hygiene (pay, policy, relations, conditions, safety); Motivators (achievement, responsibility, growth, meaningful work).'},
+  def_e1:{zh:'定義：比較自身與參照之投入／產出比；失衡引發調整行為。', en:'Definition: People compare input–outcome ratios to a referent; imbalance triggers adjustment.'},
+  def_e2:{zh:'核心：投入、產出、參照選擇、行為或認知調整。', en:'Core: Inputs, outcomes, referent choice, behavioral/cognitive adjustments.'},
+  def_x1:{zh:'定義：動機強度＝期望（E）× 工具性（I）× 效價（V）。', en:'Definition: Motivation = Expectancy (E) × Instrumentality (I) × Valence (V).'},
+  def_x2:{zh:'核心：E：努力→表現；I：表現→報酬；V：報酬吸引力。', en:'Core: E: Effort→Performance; I: Performance→Rewards; V: Reward attractiveness.'},
+  badge_quiz:{zh:'小測驗', en:'Quiz'},
+  quiz_title:{zh:'小測驗（10 題）', en:'Quiz (10 items)'},
+  btn_score:{zh:'查看總分與建議', en:'Show Score & Tips'},
+  badge_reflect:{zh:'反思', en:'Reflection'},
+  ref_title:{zh:'學習反思', en:'Learning Reflection'},
+  ref_desc:{zh:'請用 3–5 句連結：理論要點 → 你的情境 → 可行設計（如提升 E/I/V；設計保健／激勵；減少不公平）。', en:'In 3–5 sentences: link key ideas → your context → actionable design (e.g., improve E/I/V; design hygiene/motivators; reduce inequity).'},
+  btn_dl:{zh:'下載反思.txt', en:'Download reflection.txt'},
+  btn_clear:{zh:'清除', en:'Clear'},
+  cert_title:{zh:'NTU 管理學｜動機理論測驗通過', en:'NTU Management | Motivation Quiz Passed'},
+  cert_hint:{zh:'恭喜你達到或超過 80%！可列印此頁作為課堂紀錄。', en:'Congrats on ≥80%! You may print this page as a class record.'},
+  btn_print:{zh:'列印', en:'Print'},
+  btn_close:{zh:'關閉', en:'Close'}
+};
+let LANG='zh'; // current language
+
+function applyI18N(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    const item = I18N[key];
+    if(!item) return;
+    el.textContent = (LANG==='en' ? (item.en||el.textContent) : (item.zh||el.textContent));
+  });
+  // placeholders
+  const search = document.getElementById('search');
+  if(search){ search.placeholder = (LANG==='en'?'Search keywords…':'快速搜尋關鍵字…'); }
+  const reflect = document.getElementById('reflect');
+  if(reflect){ reflect.placeholder = (LANG==='en'?'Type your reflection…':'輸入你的反思…'); }
+  // update chips labels (Maslow card list)
+  document.querySelectorAll('#prio .chip').forEach(ch=>{
+    const k=ch.dataset.key; const map={phys:'phys_lbl',safety:'safety_lbl',social:'social_lbl',esteem:'esteem_lbl',self:'self_lbl'};
+    const m=I18N[map[k]]; if(m) ch.textContent = (LANG==='en'?m.en:m.zh);
+  });
+}
+
+// Toggle language
+document.getElementById('toggle-lang').onclick=()=>{
+  LANG = (LANG==='zh'?'en':'zh');
+  applyI18N(); renderDynamicTexts();
+};
+
+// Download page
+document.getElementById('download-page').onclick=()=>{
+  const blob = new Blob([document.documentElement.outerHTML], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='NTU-管理學-動機理論-進階版-雙語切換.html';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+};
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const id = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(id).classList.add('active');
+  });
+});
+
+// Maslow info (bilingual text)
+const MASLOW_INFO = {
+  phys:{zh:'【生理】睡眠、飲食、休息；例：提供安全工時與休息區。', en:'[Physiological] Sleep, food, rest; e.g., safe shifts and rest areas.'},
+  safety:{zh:'【安全】合約穩定、保險、職安；例：清楚的安全規範與設備。', en:'[Safety] Job stability, insurance, safety; e.g., clear rules and equipment.'},
+  social:{zh:'【社會／歸屬】團隊情誼、導師制度；例：buddy 與社群活動。', en:'[Belonging] Team bonding, mentoring; e.g., buddies and communities.'},
+  esteem:{zh:'【尊重】認可、影響力、成就；例：公開表揚與展示。', en:'[Esteem] Recognition, influence, achievement; e.g., public recognition.'},
+  self:{zh:'【自我實現】成長、使命感、創新；例：挑戰性任務與自主權。', en:'[Self-actualization] Growth, purpose, innovation; e.g., challenging tasks & autonomy.'}
+};
+const infoBox = document.getElementById('pyramid-info');
+document.querySelectorAll('.slice').forEach(s=>{
+  s.addEventListener('click', ()=>{
+    document.querySelectorAll('.slice').forEach(x=>x.classList.remove('active'));
+    s.classList.add('active');
+    const k=s.dataset.key;
+    infoBox.textContent = (LANG==='en'? MASLOW_INFO[k].en : MASLOW_INFO[k].zh);
+  });
+});
+
+// Priority drag reorder
+const prio = document.getElementById('prio');
+let dragEl=null;
+prio.addEventListener('dragstart', e=>{ dragEl=e.target; e.dataTransfer.effectAllowed='move'; });
+prio.addEventListener('dragover', e=>{
+  e.preventDefault();
+  const target = [...prio.children].find(ch=>{
+    const r = ch.getBoundingClientRect();
+    return e.clientY < r.top + r.height/2;
+  });
+  if(target) prio.insertBefore(dragEl, target);
+  else prio.appendChild(dragEl);
+});
+document.getElementById('save-prio').onclick=()=>{
+  const arr=[...prio.children].map(x=>x.dataset.key);
+  localStorage.setItem('ntu-prio', JSON.stringify(arr));
+  alert(LANG==='en'?'Order saved!':'已儲存排序！');
+};
+document.getElementById('reset-prio').onclick=()=>{
+  localStorage.removeItem('ntu-prio'); location.reload();
+};
+(function loadPrio(){
+  try{
+    const arr = JSON.parse(localStorage.getItem('ntu-prio')||'[]');
+    if(arr.length){
+      const map={}; [...prio.children].forEach(ch=>map[ch.dataset.key]=ch);
+      arr.forEach(k=>{ if(map[k]) prio.appendChild(map[k]); });
+    }
+  }catch(e){}
+})();
+
+// Two-Factor chips (bilingual labels kept in dataset)
+const POOL = [
+  {zh:'薪資',en:'Pay',k:'hy'},
+  {zh:'公司政策',en:'Company policy',k:'hy'},
+  {zh:'同事／主管關係',en:'Colleague/Supervisor relations',k:'hy'},
+  {zh:'工作安全',en:'Safety at work',k:'hy'},
+  {zh:'成就感',en:'Achievement',k:'mo'},
+  {zh:'責任',en:'Responsibility',k:'mo'},
+  {zh:'工作本身的挑戰',en:'Challenge in the work',k:'mo'},
+  {zh:'成長與升遷',en:'Growth & promotion',k:'mo'},
+  {zh:'工作條件',en:'Working conditions',k:'hy'},
+  {zh:'認可與表揚',en:'Recognition',k:'mo'}
+];
+const pool = document.getElementById('pool');
+const hyHold = document.getElementById('hy-hold');
+const moHold = document.getElementById('mo-hold');
+function mkChip(item){
+  const d=document.createElement('div'); d.className='chip'; d.draggable=true; d.dataset.zh=item.zh; d.dataset.en=item.en;
+  d.textContent = (LANG==='en'? item.en : item.zh);
+  d.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', d.textContent); d.classList.add('dragging'); });
+  d.addEventListener('dragend', ()=>d.classList.remove('dragging'));
+  return d;
+}
+function renderPool(){ pool.innerHTML=''; POOL.forEach(x=>pool.appendChild(mkChip(x))); }
+renderPool();
+document.querySelectorAll('.dropzone').forEach(zone=>{
+  zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('good'); });
+  zone.addEventListener('dragleave', ()=>zone.classList.remove('good'));
+  zone.addEventListener('drop', e=>{
+    e.preventDefault();
+    const dragging = document.querySelector('.chip.dragging');
+    if(dragging) zone.querySelector('.chips').appendChild(dragging);
+    zone.classList.remove('good');
+  });
+});
+document.getElementById('reset-dd').onclick=()=>{
+  pool.innerHTML=''; hyHold.innerHTML=''; moHold.innerHTML=''; renderPool();
+  const fb=document.getElementById('dd-fb'); fb.style.display='none'; fb.textContent='';
+};
+document.getElementById('check-dd').onclick=()=>{
+  function score(zone, key){
+    let ok=0, total=0;
+    [...zone.querySelectorAll('.chip')].forEach(ch=>{
+      const conf = POOL.find(p=>p.zh===ch.dataset.zh && p.en===ch.dataset.en);
+      if(conf){ total++; if((conf.k==='hy' && key==='hy') || (conf.k==='mo' && key==='mo')) ok++; }
+    });
+    return {ok,total};
+  }
+  const a=score(hyHold,'hy'); const b=score(moHold,'mo');
+  const all=a.total+b.total; const ok=a.ok+b.ok;
+  const fb=document.getElementById('dd-fb');
+  fb.style.display='block';
+  fb.className = 'feedback ' + (ok===all?'ok':'bad');
+  const hint_zh='提示：保健=薪資、政策、關係、條件、安全；激勵=成就、責任、挑戰、成長、認可。';
+  const hint_en='Hint: Hygiene = pay, policy, relations, conditions, safety; Motivators = achievement, responsibility, challenge, growth, recognition.';
+  fb.textContent = (LANG==='en'
+    ? ((ok===all?'✅ ':'❌ ') + `Correct ${ok}/${all}. ` + hint_en)
+    : ((ok===all?'✅ ':'❌ ') + `正確 ${ok}/${all}。` + hint_zh)
+  );
+};
+
+// Expectancy simulator (bilingual notes)
+const E=document.getElementById('E'), I=document.getElementById('I'), V=document.getElementById('V');
+const Ev=document.getElementById('E-val'), Iv=document.getElementById('I-val'), Vv=document.getElementById('V-val');
+const gauge=document.getElementById('gauge'), mNote=document.getElementById('m-note');
+function updateM(){
+  const e=parseFloat(E.value), i=parseFloat(I.value), v=parseFloat(V.value);
+  Ev.textContent=e.toFixed(2); Iv.textContent=i.toFixed(2); Vv.textContent=v.toFixed(2);
+  const m=e*i*v; gauge.style.width = Math.round(m*100)+'%';
+  let zh='檢查三要素是否同時到位。'; let en='Check whether all three are in place.';
+  const min = Math.min(e,i,v);
+  if(min<0.3){ zh='任一因子過低會拖累整體；優先補強最低者。'; en='Any low factor drags M; strengthen the weakest first.'; }
+  else if(v<0.5){ zh='提升效價：讓報酬更貼近你的價值。'; en='Raise valence: align rewards with what you value.'; }
+  else if(i<0.5){ zh='提升工具性：建立透明一致的評估與兌現。'; en='Raise instrumentality: transparent evaluation and payout.'; }
+  else if(e<0.5){ zh='提升期望：給資源、訓練與清晰目標。'; en='Raise expectancy: resources, training, clear goals.'; }
+  mNote.textContent = (LANG==='en' ? `M = ${m.toFixed(3)} (${en})` : `M = ${m.toFixed(3)}（${zh}）`);
+}
+[E,I,V].forEach(x=>x.addEventListener('input', updateM)); updateM();
+
+// Equity calculator (bilingual note)
+const si=document.getElementById('si'), so=document.getElementById('so'), ri=document.getElementById('ri'), ro=document.getElementById('ro');
+const siv=document.getElementById('si-val'), sov=document.getElementById('so-val'), riv=document.getElementById('ri-val'), rov=document.getElementById('ro-val');
+const eqbar=document.getElementById('eqbar'), eqnote=document.getElementById('eq-note');
+function updEq(){
+  const S=so.value/si.value, R=ro.value/ri.value;
+  siv.textContent=si.value; sov.textContent=so.value; riv.textContent=ri.value; rov.textContent=ro.value;
+  const ratio = Math.max(0, Math.min(2, S/R)); eqbar.style.width = (ratio*50)+'%';
+  let zh=`當前比值 Self: ${S.toFixed(2)} vs Referent: ${R.toFixed(2)} → 感受：`;
+  let en=`Current ratios — Self: ${S.toFixed(2)} vs Referent: ${R.toFixed(2)} → Perception: `;
+  if(ratio<0.9){ zh+='可能低估酬。建議：爭取調整或改變認知／任務。'; en+='Under-rewarded. Tip: seek adjustment or reframe tasks.'; }
+  else if(ratio>1.1){ zh+='可能高估酬。建議：留意團隊公平感，強化標準。'; en+='Over-rewarded. Tip: watch team equity; clarify standards.'; }
+  else { zh+='大致公平。'; en+='Roughly equitable.'; }
+  eqnote.textContent = (LANG==='en'? en : zh);
+}
+[si,so,ri,ro].forEach(x=>x.addEventListener('input', updEq)); updEq();
+
+// Flashcards (re-render per language)
+const FC = [
+  {q:{zh:'馬斯洛：最高層是？', en:'Maslow: What is the top layer?'}, a:{zh:'自我實現', en:'Self-actualization'}},
+  {q:{zh:'雙因子：避免不滿的是？', en:'Two-Factor: Which avoids dissatisfaction?'}, a:{zh:'保健因子', en:'Hygiene factors'}},
+  {q:{zh:'雙因子：創造滿意的是？', en:'Two-Factor: Which creates satisfaction?'}, a:{zh:'激勵因子', en:'Motivators'}},
+  {q:{zh:'公平理論中的「投入」例子', en:'Examples of "Inputs" in Equity Theory'}, a:{zh:'時間、努力、技能、教育、忠誠…', en:'Time, effort, skills, education, loyalty…'}},
+  {q:{zh:'期望理論三要素', en:'Three components of Expectancy Theory'}, a:{zh:'E × I × V', en:'E × I × V'}},
+  {q:{zh:'工具性（I）代表？', en:'What does Instrumentality (I) represent?'}, a:{zh:'表現→報酬的連結強度', en:'Strength of Performance→Reward link'}},
+  {q:{zh:'效價（V）代表？', en:'What does Valence (V) represent?'}, a:{zh:'報酬對個人吸引力', en:'Attractiveness of rewards'}},
+  {q:{zh:'期望（E）如何提升？', en:'How to increase Expectancy (E)?'}, a:{zh:'訓練、資源、可達成目標', en:'Training, resources, achievable goals'}}
+];
+const fcWrap=document.getElementById('fc');
+function renderFC(){
+  fcWrap.innerHTML='';
+  FC.forEach(it=>{
+    const box=document.createElement('div'); box.className='card3d';
+    const flip=document.createElement('div'); flip.className='flip';
+    const f=document.createElement('div'); f.className='front'; f.textContent = (LANG==='en'? it.q.en : it.q.zh);
+    const b=document.createElement('div'); b.className='back'; b.textContent = (LANG==='en'? it.a.en : it.a.zh);
+    flip.appendChild(f); flip.appendChild(b); box.appendChild(flip);
+    flip.addEventListener('click', ()=>flip.classList.toggle('flipped'));
+    fcWrap.appendChild(box);
+  });
+}
+renderFC();
+document.getElementById('shuffle-fc').onclick=()=>{ FC.sort(()=>Math.random()-0.5); renderFC(); };
+
+// Definitions search (keep, respect current language text)
+const search = document.getElementById('search');
+search.addEventListener('input', ()=>{
+  const q = search.value.trim();
+  document.querySelectorAll('.tab-panel.active li').forEach(li=>{
+    const key = li.dataset.i18n; const item=I18N[key];
+    if(item){ li.textContent = (LANG==='en'?item.en:item.zh); }
+    if(q){
+      const re = new RegExp('('+q.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\$&')+')','gi');
+      li.innerHTML = li.textContent.replace(re, '<mark>$1</mark>');
+    }
+  });
+});
+
+// Quiz (bilingual)
+const QUIZ = [
+  {id:'q1', zh:{stem:'（馬斯洛）何者最能說明「低層相對滿足，高層更可能成為動機主軸」？', options:['加薪後更看重自主權與成就','有尊重就會忽略薪資','社交需求只在退休後出現','一旦升遷就不再重視安全'], explain:'較低層（生理、安全）滿足後，高層（尊重、自我實現）更可能主導。'}, en:{stem:'(Maslow) Which best reflects that higher needs drive after lower ones are satisfied?', options:['After a raise, autonomy/achievement matter more','Respect always makes pay irrelevant','Belonging only appears after retirement','Once promoted, safety stops mattering'], explain:'After lower needs are met, higher needs dominate.'}, answer:0},
+  {id:'q2', zh:{stem:'（雙因子）以下哪個屬於保健因子？', options:['成就','責任','成長','薪資與政策'], explain:'薪資、政策、關係、安全屬於保健因子。'}, en:{stem:'(Two-Factor) Which is a hygiene factor?', options:['Achievement','Responsibility','Growth','Pay & policy'], explain:'Pay, policy, relations, safety are hygiene.'}, answer:3},
+  {id:'q3', zh:{stem:'（雙因子）只強化保健因子通常導致？', options:['長期內在動機大幅提升','降低不滿但滿意提升有限','員工自動追求自我實現','完全消除離職'], explain:'保健避免不滿；提升滿意需激勵因子。'}, en:{stem:'(Two-Factor) Strengthening only hygiene leads to…', options:['Much higher intrinsic motivation','Less dissatisfaction but limited satisfaction gains','Automatic self-actualization','Zero turnover'], explain:'Hygiene prevents dissatisfaction; motivators raise satisfaction.'}, answer:1},
+  {id:'q4', zh:{stem:'（公平）覺得投入產出比低於同儕時，下列何者較不可能？', options:['降低努力','要求調薪升遷','轉換參照對象','提高品質以維持現況'], explain:'常見：調整努力／報酬／認知或離職；不太會提高品質來維持失衡。'}, en:{stem:'(Equity) When under-rewarded vs peers, which is least likely?', options:['Reduce effort','Ask for pay/promotion','Change referent','Increase quality to keep imbalance'], explain:'Common: adjust effort/reward/cognition or quit; rarely increase quality to keep imbalance.'}, answer:3},
+  {id:'q5', zh:{stem:'（期望）如何提升「工具性（I）」？', options:['給訓練與資源','公開一致的評估與兌現','提高報酬吸引力','強化團隊情誼'], explain:'工具性=表現→報酬連結；靠透明一致的制度。'}, en:{stem:'(Expectancy) How to raise Instrumentality (I)?', options:['Provide training/resources','Transparent, consistent evaluation & payout','Increase reward attractiveness','Team bonding'], explain:'Instrumentality = Performance→Reward link; needs transparent consistency.'}, answer:1},
+  {id:'q6', zh:{stem:'（期望）若 E=0.8、I=0.9、V=0.2，M 可能？', options:['很高','中等（加總）','偏低（乘法關係）','需先知道薪資'], explain:'M=E×I×V，任一項低會拖累整體。'}, en:{stem:'(Expectancy) With E=0.8, I=0.9, V=0.2, M is…', options:['High','Moderate (additive)','Low (multiplicative)','Unknown without salary'], explain:'M=E×I×V; any low factor pulls M down.'}, answer:2},
+  {id:'q7', zh:{stem:'（整合）經濟壓力下的兼職人員，較貼近實務的是？', options:['只有激勵因子重要','保健短期也可能激勵，但需搭配長期設計','只談願景可忽略薪資','公平感與動機無關'], explain:'保健在特定情境具短期激勵；長期仍需激勵與公平、E/I/V。'}, en:{stem:'(Integrative) For part-timers under financial pressure, which is realistic?', options:['Only motivators matter','Hygiene can motivate short-term; pair with long-term design','Vision makes pay irrelevant','Equity doesn’t affect motivation'], explain:'Hygiene may motivate short-term; long-term needs motivators, equity, E/I/V.'}, answer:1},
+  {id:'q8', zh:{stem:'（整合）同時提升動機與降低不滿，較佳做法？', options:['僅提高薪資','僅強調升遷','改善條件＋挑戰與成長＋透明公正回饋','改用主觀直覺評分'], explain:'結合雙因子與期望、公平要素。'}, en:{stem:'(Integrative) To raise motivation and reduce dissatisfaction, best approach?', options:['Only raise pay','Only stress promotion','Better conditions + challenge & growth + fair/transparent feedback','Subjective gut-based ratings'], explain:'Combine Two-Factor with Expectancy & Equity designs.'}, answer:2},
+  {id:'q9', zh:{stem:'（公平）若 Self 比值 0.8、Referent 1.0，較可能感受？', options:['大致公平','低估酬','高估酬','與公平無關'], explain:'低於參照者 → 低估酬感受。'}, en:{stem:'(Equity) If Self ratio 0.8 vs Referent 1.0, perception?', options:['Equitable','Under-rewarded','Over-rewarded','Unrelated to equity'], explain:'Lower than referent → under-rewarded.'}, answer:1},
+  {id:'q10', zh:{stem:'（期望）當哪一項接近 0 時，最可能導致 M 幾乎為 0？', options:['E','I','V','任一項'], explain:'乘法關係，任一接近 0 → 整體接近 0。'}, en:{stem:'(Expectancy) If which term nears 0 will M≈0?', options:['E','I','V','Any of them'], explain:'Multiplicative; any term near 0 drives M≈0.'}, answer:3}
+];
+const wrap = document.getElementById('quiz-wrap');
+function renderQuiz(){
+  wrap.innerHTML='';
+  QUIZ.forEach((q, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'q';
+    const data = (LANG==='en'? q.en : q.zh);
+    div.innerHTML = `
+      <h4>${idx+1}. ${data.stem}</h4>
+      ${data.options.map((opt,i)=>`
+        <label><input type="radio" name="${q.id}" value="${i}" /> ${String.fromCharCode(65+i)}. ${opt}</label>
+      `).join('')}
+      <div id="${q.id}-fb" class="feedback"></div>`;
+    wrap.appendChild(div);
+  });
+  document.querySelectorAll('input[type="radio"]').forEach(r=>{
+    r.addEventListener('change', e=>{
+      const name = r.name;
+      const picked = parseInt(r.value,10);
+      const item = QUIZ.find(x=>x.id===name);
+      const box = document.getElementById(`${name}-fb`);
+      const prev = box.dataset.done === '1';
+      const ok = picked === item.answer;
+      const msg = (LANG==='en'?(ok?'✅ Correct! ':'❌ Incorrect. ')+ 'Explanation: '+ item.en.explain
+                            :(ok?'✅ 正確！ ':'❌ 不正確。 ') + '解析：'+ item.zh.explain);
+      box.style.display='block'; box.className='feedback '+(ok?'ok':'bad'); box.textContent = msg;
+      if(!prev){ box.dataset.done='1'; answered += 1; updateProgress(); }
+      const key='ntu-quiz-adv-i18n'; const obj = JSON.parse(localStorage.getItem(key) || '{}'); obj[name]=picked; localStorage.setItem(key, JSON.stringify(obj));
+    });
+  });
+}
+let answered = 0; const total = QUIZ.length;
+function updateProgress(){ document.getElementById('progressbar').style.width = Math.round((answered/total)*100)+'%'; }
+renderQuiz(); updateProgress();
+
+document.getElementById('see-score').addEventListener('click',()=>{
+  let score=0;
+  QUIZ.forEach(q=>{
+    const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+    if(checked && parseInt(checked.value,10)===q.answer) score++;
+  });
+  const s = document.getElementById('scorebox'); s.style.display='block';
+  const pct = Math.round(score/QUIZ.length*100);
+  let zhTip='', enTip='';
+  if(pct===100){ zhTip='太棒！把四理論整合進你的團隊設計。'; enTip='Excellent! Integrate all four theories into your team design.'; }
+  else if(pct>=80){ zhTip='不錯！檢查 E/I/V 是否同時完整。'; enTip='Good! Ensure E/I/V are all solid.'; }
+  else if(pct>=60){ zhTip='再加油！複習雙因子與公平調整。'; enTip='Keep going! Review Two-Factor & Equity adjustments.'; }
+  else { zhTip='建議回到模擬器與金字塔再練習。'; enTip='Revisit the simulator and pyramid for more practice.'; }
+  s.className='feedback '+(pct>=80?'ok':'bad');
+  s.textContent = (LANG==='en'
+    ? `Score: ${score}/${QUIZ.length} (${pct}%) | Tip: ${enTip}`
+    : `總分：${score}/${QUIZ.length}（${pct}%）｜建議：${zhTip}`
+  );
+  if(pct>=80){
+    const m = document.getElementById('modal');
+    document.getElementById('cert-score').textContent = (LANG==='en'?`Your score: ${score}/${QUIZ.length} (${pct}%)`:`你的成績：${score}/${QUIZ.length}（${pct}%）`);
+    m.style.display='flex';
+  }
+});
+document.getElementById('close-modal').onclick=()=>{ document.getElementById('modal').style.display='none'; };
+
+// Reflection notes
+const reflect = document.getElementById('reflect');
+const LS_NOTE = 'ntu-mgmt-adv-reflect-i18n';
+function loadNote(){ reflect.value = localStorage.getItem(LS_NOTE)||''; }
+function saveNote(){ localStorage.setItem(LS_NOTE, reflect.value||''); }
+loadNote();
+document.getElementById('save-note').onclick=()=>{ saveNote(); alert(LANG==='en'?'Saved locally':'已儲存於本機'); };
+document.getElementById('download-note').onclick=()=>{
+  const blob = new Blob([reflect.value|| (LANG==='en'?'(No content yet)':'（尚未輸入內容）')], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download= (LANG==='en'?'NTU-Management-Motivation-Reflection.txt':'NTU-管理學-動機理論-學習反思.txt'); document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+};
+document.getElementById('clear-note').onclick=()=>{ reflect.value=''; saveNote(); };
+
+// Helper re-render
+function renderDynamicTexts(){
+  // chips pool labels
+  [...document.querySelectorAll('.chip')].forEach(ch=>{
+    if(ch.dataset.zh){ ch.textContent = (LANG==='en'? ch.dataset.en : ch.dataset.zh); }
+  });
+  // flashcards & quiz
+  renderFC(); renderQuiz();
+}
+applyI18N();
+</script>
+</body>
+</html>
